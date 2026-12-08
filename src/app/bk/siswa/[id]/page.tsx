@@ -44,7 +44,7 @@ export default function Detail({ params }: { params: Promise<{ id: string }> }) 
 
       <div className="cols">
         <section>
-          <div className="card">
+          <div className="panel" style={{ marginBottom: "1rem" }}>
             <h2>Ringkasan sebelum sesi</h2>
             <ol>{d.summary.map((s) => <li key={s}>{s}</li>)}</ol>
           </div>
@@ -59,7 +59,7 @@ export default function Detail({ params }: { params: Promise<{ id: string }> }) 
           </div>
           <div className="card">
             <h2>Cerita</h2>
-            {d.lockedStories > 0 && <p>🔒 {d.lockedStories} cerita disimpan sendiri oleh siswa. Isinya tidak dapat dibaca.</p>}
+            {d.lockedStories > 0 && <p>{d.lockedStories} cerita disimpan sendiri oleh siswa. Isinya tidak dapat dibaca.</p>}
             {d.sharedStories.length === 0 && d.lockedStories === 0 && <p className="muted">Belum ada cerita.</p>}
             {d.sharedStories.map((s) => (
               <blockquote key={s.id} style={{ borderLeft: "4px solid var(--leaf)", margin: ".5rem 0", paddingLeft: ".8rem" }}>
@@ -73,7 +73,7 @@ export default function Detail({ params }: { params: Promise<{ id: string }> }) 
           <div className="card">
             <h2>Catatan tindak lanjut</h2>
             <form onSubmit={save}>
-              <label>Hasil sesi<textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} /></label>
+              <label className="field">Hasil sesi<textarea rows={4} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} /></label>
               <p />
               <div className="row" role="radiogroup" aria-label="Hasil">
                 {(["selesai", "lanjut", "rujuk"] as const).map((o) => <button type="button" key={o} role="radio" aria-checked={outcome === o} className={`chip ${outcome === o ? "on" : ""}`} onClick={() => setOutcome(o)}>{o}</button>)}

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { beep, enableSound } from "@/components/BkAlerts";
+import { LogoMark } from "@/components/Logo";
 import { EMOTIONS, type Emotion } from "@/lib/types";
 
 interface Dash {
@@ -61,10 +62,11 @@ export default function Bk() {
   if (authed === null) return <main className="wide"><p>Memuat…</p></main>;
   if (!authed || !dash) {
     return (
-      <main className="wrap">
-        <h1>Dasbor Guru BK</h1>
-        <form className="card" onSubmit={login}>
-          <label>PIN guru BK<input type="password" value={pin} onChange={(e) => setPin(e.target.value)} autoComplete="off" /></label>
+      <main className="wrap" style={{ paddingTop: "2rem" }}>
+        <span className="brand"><LogoMark size={32} /> TEDUH</span>
+        <h1 style={{ margin: "1.25rem 0 .75rem" }}>Dasbor guru BK</h1>
+        <form className="panel" onSubmit={login}>
+          <label className="field">PIN guru BK<input type="password" value={pin} onChange={(e) => setPin(e.target.value)} autoComplete="off" /></label>
           <p className="muted">Mode demo. PIN diatur lewat variabel lingkungan TEDUH_BK_PIN (lihat README).</p>
           {err && <p role="alert" style={{ color: "var(--alert)" }}>{err}</p>}
           <button className="btn block">Masuk</button>
@@ -76,22 +78,31 @@ export default function Bk() {
   const open = dash.alerts.filter((a) => a.status === "baru");
   return (
     <main className="wide">
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <h1>Halo, {dash.teacher}</h1>
+      <header className="hero-bk">
+        <div>
+          <span className="brand" style={{ marginBottom: ".6rem" }}><LogoMark /> TEDUH</span>
+          <h1>Halo, {dash.teacher}</h1>
+          <p className="muted" style={{ margin: 0 }}>Kamu melihat level dan alasannya, bukan isi curhat siswa.</p>
+          <div className="stat">
+            <div><b>{dash.studentCount}</b><span>siswa terdaftar</span></div>
+            <div><b>{dash.priority.length}</b><span>di Daftar Prioritas</span></div>
+            <div><b style={{ color: open.length ? "var(--alert)" : undefined }}>{open.length}</b><span>peringatan baru</span></div>
+            <div><b>{dash.requests.filter((r) => r.status === "baru").length}</b><span>permintaan menunggu</span></div>
+          </div>
+        </div>
         <div className="row">
           {dash.hasSimulated && <span className="pill sim">Data simulasi</span>}
-          {!sound && <button className="btn ghost" onClick={() => { enableSound(); setSound(true); }}>🔔 Aktifkan bunyi peringatan</button>}
-          <Link className="btn ghost" href="/bk/laporan">Laporan sekolah</Link>
-          <button className="btn ghost" onClick={async () => { await fetch("/api/bk/logout", { method: "POST" }); setAuthed(false); }}>Keluar</button>
+          {!sound && <button className="btn ghost small" onClick={() => { enableSound(); setSound(true); }}>Aktifkan bunyi peringatan</button>}
+          <Link className="btn ghost small" href="/bk/laporan">Laporan sekolah</Link>
+          <button className="btn ghost small" onClick={async () => { await fetch("/api/bk/logout", { method: "POST" }); setAuthed(false); }}>Keluar</button>
         </div>
-      </div>
-      <p className="muted">{dash.studentCount} siswa terdaftar. Kamu melihat level dan alasannya, bukan isi curhat siswa.</p>
+      </header>
 
       {open.map((a) => (
         <div key={a.id} className="alertbar" role="alert">
           <div className="row" style={{ justifyContent: "space-between" }}>
-            <strong>🚨 Peringatan Segera — {a.nickname} · {fmt(a.at)}</strong>
-            <button className="btn" style={{ background: "#fff", color: "var(--alert)" }} onClick={() => post(`/api/bk/alert/${a.id}`)}>Sudah ditangani</button>
+            <strong style={{ fontSize: "1.1rem" }}>Peringatan Segera: {a.nickname} · {fmt(a.at)}</strong>
+            <button className="btn small" style={{ background: "#fff", color: "var(--alert)" }} onClick={() => post(`/api/bk/alert/${a.id}`)}>Sudah ditangani</button>
           </div>
           <p style={{ margin: ".5rem 0" }}>{a.category}. Pesan pemicu (satu-satunya pengecualian privasi, demi keselamatan jiwa): <em>&ldquo;{a.triggerText}&rdquo;</em></p>
           <strong>Langkah protokol:</strong>
@@ -102,21 +113,26 @@ export default function Bk() {
 
       <div className="cols">
         <section>
-          <div className="card">
+          <div className="panel">
             <h2>Daftar Prioritas minggu ini <span className="muted">(maks. 10)</span></h2>
-            {dash.priority.length === 0 && <p>Tidak ada siswa yang perlu ditandai minggu ini 🌤️</p>}
+            {dash.priority.length === 0 && <p>Tidak ada siswa yang perlu ditandai minggu ini. Cuaca kelas sedang tenang.</p>}
             {dash.priority.map((p) => (
-              <div key={p.studentId} className="card" style={{ marginBottom: ".6rem" }}>
-                <div className="row" style={{ justifyContent: "space-between" }}>
-                  <strong>{p.nickname}</strong>
+              <article key={p.studentId} className={`pcard ${p.level}`}>
+                <div className="row between">
+                  <h3 style={{ margin: 0, fontSize: "1.1rem" }}>{p.nickname}</h3>
                   <span className={`pill ${p.level}`}>{p.level === "temui" ? "Temui" : "Pantau"}</span>
                 </div>
-                <ul style={{ margin: ".4rem 0", paddingLeft: "1.1rem" }}>{p.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
-                <div className="row">
-                  <span className="muted">🔒 Isi chat tidak ditampilkan</span>
-                  <Link href={`/bk/siswa/${p.studentId}`}>Lihat detail</Link>
+                <ul>{p.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+                <div className="row between">
+                  {p.trend.previousWeek !== null && p.trend.thisWeek !== null ? (
+                    <span className="trend" title="Rerata intensitas emosi tidak nyaman, minggu lalu dan minggu ini">
+                      <i style={{ height: p.trend.previousWeek * 5 }} /> <i className="now" style={{ height: p.trend.thisWeek * 5 }} />
+                      {p.trend.previousWeek.toFixed(1)} → {p.trend.thisWeek.toFixed(1)}
+                    </span>
+                  ) : <span className="muted">Isi chat tidak ditampilkan</span>}
+                  <Link className="btn ghost small" href={`/bk/siswa/${p.studentId}`}>Lihat detail</Link>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </section>
@@ -139,7 +155,7 @@ export default function Bk() {
               <h2>Kebun Kelas — {g.name}</h2>
               {g.enough ? (
                 <>
-                  <p>Cuaca kelas minggu ini: <strong>{g.weather}</strong> ({g.participants} siswa check-in)</p>
+                  <div className="garden"><span className="sun" aria-hidden>{g.weather === "cerah" ? "☀️" : g.weather === "berawan" ? "⛅" : "☁️"}</span><p style={{ margin: 0 }}>Cuaca kelas minggu ini <strong>{g.weather}</strong><br /><span className="muted">{g.participants} siswa check-in</span></p></div><p />
                   <div className="row">{(Object.keys(g.counts) as Emotion[]).filter((e) => g.counts[e] > 0).map((e) => <span key={e} className="chip">{EMOTIONS[e].emoji} {g.counts[e]}</span>)}</div>
                   <p className="muted">Agregat anonim untuk wali kelas.</p>
                 </>
