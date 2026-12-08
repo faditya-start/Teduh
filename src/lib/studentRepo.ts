@@ -14,13 +14,27 @@ export const BK_COOKIE = "teduh_bk";
 export async function currentStudent(): Promise<Student | null> {
   const id = (await cookies()).get(STUDENT_COOKIE)?.value;
   if (!id) return null;
-  return db().students.find((s) => s.id === id) ?? null;
+  // Siswa simulasi tidak bisa dipakai masuk lewat cookie.
+  return db().students.find((s) => s.id === id && !s.simulated) ?? null;
+}
+
+const g = globalThis as unknown as { __teduhBkTokens?: Map<string, string> };
+const bkTokens = () => (g.__teduhBkTokens ??= new Map());
+
+/** Token sesi guru BK acak di sisi server (bukan id guru yang bisa ditebak). */
+export function createBkSession(teacherId: string): string {
+  const token = crypto.randomUUID() + crypto.randomUUID();
+  bkTokens().set(token, teacherId);
+  return token;
+}
+export function destroyBkSession(token: string | undefined) {
+  if (token) bkTokens().delete(token);
 }
 
 export async function currentTeacherId(): Promise<string | null> {
   const v = (await cookies()).get(BK_COOKIE)?.value;
-  if (!v) return null;
-  return db().teachers.find((t) => t.id === v)?.id ?? null;
+  const id = v ? bkTokens().get(v) : undefined;
+  return id ? (db().teachers.find((t) => t.id === id)?.id ?? null) : null;
 }
 
 export function joinClass(input: {
