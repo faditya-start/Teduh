@@ -1,0 +1,10 @@
+{
+  "name": "TEDUH",
+  "short_name": "TEDUH",
+  "description": "Ruang aman check-in emosi untuk siswa SMP–SMA",
+  "start_url": "/siswa",
+  "display": "standalone",
+  "background_color": "#F6F1E7",
+  "theme_color": "#3F7D5C",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
