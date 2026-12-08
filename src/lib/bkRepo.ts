@@ -124,3 +124,41 @@ export function preSessionSummary(x: {
   lines.push(x.requests ? "Siswa pernah meminta bertemu guru BK." : "Pembuka saran: \"Kabar kamu minggu ini gimana?\"");
   return lines.slice(0, 5);
 }
+
+/** B7: laporan agregat sekolah (tanpa nama siswa) untuk kepala sekolah/yayasan. Metrik mengikuti PRD v2. */
+export function schoolReport(teacherId: string, now = new Date()) {
+  const d = db();
+  const classIds = teacherClassIds(teacherId);
+  const students = d.students.filter((s) => classIds.includes(s.classId));
+  const ids = new Set(students.map((s) => s.id));
+  const weekKeys = new Set(Array.from({ length: 7 }, (_, i) => dayKey(daysAgo(now, i))));
+
+  const daysPerStudent = new Map<string, Set<string>>();
+  for (const c of d.checkIns) {
+    if (!ids.has(c.studentId) || !weekKeys.has(dayKey(c.at))) continue;
+    (daysPerStudent.get(c.studentId) ?? daysPerStudent.set(c.studentId, new Set()).get(c.studentId)!).add(dayKey(c.at));
+  }
+  const active = [...daysPerStudent.values()].filter((s) => s.size >= 3).length;
+
+  const practices = d.practices.filter((p) => ids.has(p.studentId));
+  const improved = practices.filter((p) => p.before - p.after >= 1).length;
+  const list = priorityList(teacherId, now);
+
+  return {
+    generatedAt: now.toISOString(),
+    simulated: students.some((s) => s.simulated),
+    students: students.length,
+    participation: { activeStudents: active, percent: students.length ? Math.round((active / students.length) * 100) : 0, target: 40 },
+    reachedBk: {
+      requests: d.requests.filter((r) => ids.has(r.studentId)).length,
+      scheduled: d.requests.filter((r) => ids.has(r.studentId) && r.status === "dijadwalkan").length,
+      flaggedThisWeek: list.length,
+      followUps: d.followUps.filter((f) => ids.has(f.studentId)).length,
+    },
+    alerts: {
+      total: d.alerts.filter((a) => ids.has(a.studentId)).length,
+      handled: d.alerts.filter((a) => ids.has(a.studentId) && a.status === "ditangani").length,
+    },
+    practiceEffect: { sessions: practices.length, improvedPercent: practices.length ? Math.round((improved / practices.length) * 100) : null, target: 60 },
+  };
+}

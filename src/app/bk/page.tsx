@@ -81,6 +81,7 @@ export default function Bk() {
         <div className="row">
           {dash.hasSimulated && <span className="pill sim">Data simulasi</span>}
           {!sound && <button className="btn ghost" onClick={() => { enableSound(); setSound(true); }}>🔔 Aktifkan bunyi peringatan</button>}
+          <Link className="btn ghost" href="/bk/laporan">Laporan sekolah</Link>
           <button className="btn ghost" onClick={async () => { await fetch("/api/bk/logout", { method: "POST" }); setAuthed(false); }}>Keluar</button>
         </div>
       </div>
