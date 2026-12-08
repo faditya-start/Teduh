@@ -144,7 +144,7 @@ export function seedDatabase(now: Date): Database {
           if (r() < 0.25) tags = [pick(r, ["sekolah", "teman", "rumah"] as CheckInTag[])];
       }
       // Beberapa hari terlewat agar partisipasi tidak 100% (tanpa hukuman).
-      if (p.profile === "aman" && r() < 0.25) continue;
+      if (p.profile === "aman" && r() < 0.5) continue;
       const c: CheckIn = { id: `ci_${sid}_${d}`, studentId: sid, at: iso(at), emotion, intensity, tags };
       db.checkIns.push(c);
     }

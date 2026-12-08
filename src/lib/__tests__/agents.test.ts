@@ -98,3 +98,30 @@ describe("Batas privasi guru BK", () => {
     expect(typeof priorityList).toBe("function");
   });
 });
+
+import { schoolReport } from "../bkRepo";
+import { resetDb } from "../db";
+
+describe("Laporan sekolah", () => {
+  it("agregat tidak memuat nama siswa maupun isi chat", () => {
+    resetDb(NOW);
+    const rep = schoolReport("t_sari", NOW);
+    const json = JSON.stringify(rep);
+    expect(json).not.toContain("Raka");
+    expect(json).not.toContain("diejek");
+    expect(rep.students).toBe(25);
+    expect(rep.participation.percent).toBeGreaterThan(0);
+  });
+});
+
+import { classGarden } from "../bkRepo";
+describe("Data simulasi", () => {
+  it("partisipasi realistis (<100%) dan Kebun Kelas tetap anonim-valid", () => {
+    resetDb(NOW);
+    const rep = schoolReport("t_sari", NOW);
+    expect(rep.participation.percent).toBeLessThan(100);
+    expect(rep.participation.percent).toBeGreaterThan(40);
+    expect(classGarden("c_8a", NOW).enough).toBe(true);
+    expect(classGarden("c_8b", NOW).enough).toBe(true);
+  });
+});
