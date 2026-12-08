@@ -5,6 +5,17 @@ import { StudentShell, useMe } from "@/components/StudentShell";
 import { Tree } from "@/components/Tree";
 import { CHECKIN_TAGS, EMOTIONS, type CheckInTag, type Emotion } from "@/lib/types";
 
+const FORECAST: Record<Emotion, string> = {
+  senang: "Cerah hari ini",
+  tenang: "Sejuk dan tenang",
+  bingung: "Berkabut tipis",
+  lelah: "Berawan dan berat",
+  cemas: "Angin kencang di kepala",
+  sedih: "Gerimis",
+  kesal: "Terik dan panas",
+  malu: "Senja yang canggung",
+};
+
 export default function Home() {
   const { me, reload } = useMe();
   const [emotion, setEmotion] = useState<Emotion | null>(null);
@@ -22,33 +33,32 @@ export default function Home() {
 
   return (
     <StudentShell>
-      <h1>Hai{me ? `, ${me.nickname}` : ""} 👋</h1>
-      {me && <p className="muted">{me.className}</p>}
+      <h1>Hai{me ? `, ${me.nickname}` : ""}</h1>
+      {me && <p className="muted" style={{ marginTop: "-.25rem" }}>{me.className}</p>}
       {!done ? (
-        <section className="card" aria-labelledby="ci">
-          <h2 id="ci">Lagi merasa apa hari ini?</h2>
-          <div className="grid4" role="radiogroup" aria-label="Emosi">
+        <section className={`weather ${emotion ? `wx-${emotion}` : ""}`} aria-labelledby="ci">
+          <h2 id="ci" className="forecast">{emotion ? FORECAST[emotion] : "Lagi merasa apa hari ini?"}</h2>
+          <div className="emo-grid" role="radiogroup" aria-label="Emosi">
             {(Object.keys(EMOTIONS) as Emotion[]).map((e) => (
               <button key={e} role="radio" aria-checked={emotion === e} className={`emo ${emotion === e ? "on" : ""}`} onClick={() => setEmotion(e)}>
-                <span aria-hidden>{EMOTIONS[e].emoji}</span>
+                <span className="face" aria-hidden>{EMOTIONS[e].emoji}</span>
                 <small>{EMOTIONS[e].label}</small>
               </button>
             ))}
           </div>
-          <h3 style={{ marginTop: "1rem" }}>Seberapa kuat? ({intensity} dari 5)</h3>
-          <div className="row" role="radiogroup" aria-label="Intensitas">
+          <h3 style={{ margin: "1.1rem 0 .5rem" }}>Seberapa kuat?</h3>
+          <div className="scale" role="radiogroup" aria-label="Intensitas, 1 pelan sampai 5 sangat kuat">
             {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} role="radio" aria-checked={intensity === n} className={`chip ${intensity === n ? "on" : ""}`} onClick={() => setIntensity(n)}>{n}</button>
+              <button key={n} role="radio" aria-checked={intensity === n} className={intensity === n ? "on" : ""} onClick={() => setIntensity(n)}>{n}</button>
             ))}
           </div>
-          <h3 style={{ marginTop: "1rem" }}>Soal apa? <span className="muted">(boleh dilewati)</span></h3>
+          <h3 style={{ margin: "1.1rem 0 .5rem" }}>Soal apa? <span className="muted" style={{ fontWeight: 400 }}>(boleh dilewati)</span></h3>
           <div className="row">
             {CHECKIN_TAGS.map((t) => (
               <button key={t} aria-pressed={tags.includes(t)} className={`chip ${tags.includes(t) ? "on" : ""}`} onClick={() => setTags((x) => (x.includes(t) ? x.filter((y) => y !== t) : [...x, t]))}>{t}</button>
             ))}
           </div>
-          <p />
-          <button className="btn block" disabled={!emotion} onClick={save}>Simpan check-in</button>
+          <button className="btn block" style={{ marginTop: "1.25rem" }} disabled={!emotion} onClick={save}>Simpan check-in</button>
         </section>
       ) : (
         <section className="card" aria-live="polite">
@@ -61,7 +71,7 @@ export default function Home() {
           </div>
         </section>
       )}
-      <section className="card">
+      <section className="card" style={{ textAlign: "center" }}>
         <h2>Pohon Rasa</h2>
         <Tree stage={me?.treeStage ?? 0} />
         <p className="muted">Pohonmu tumbuh setiap kali kamu berlatih tenang. Tidak pernah layu, tidak ada streak yang hilang.</p>

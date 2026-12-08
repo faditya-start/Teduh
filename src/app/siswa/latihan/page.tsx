@@ -101,7 +101,7 @@ function Inner() {
       ) : (
         <section className="card">
           <h2>Sekarang, seberapa kuat perasaannya? ({after} dari 5)</h2>
-          <div className="row">{[1, 2, 3, 4, 5].map((n) => <button key={n} className={`chip ${after === n ? "on" : ""}`} aria-pressed={after === n} onClick={() => setAfter(n)}>{n}</button>)}</div>
+          <div className="scale">{[1, 2, 3, 4, 5].map((n) => <button key={n} className={after === n ? "on" : ""} aria-pressed={after === n} onClick={() => setAfter(n)}>{n}</button>)}</div>
           <p />
           <button className="btn block" onClick={submit}>Simpan</button>
         </section>
