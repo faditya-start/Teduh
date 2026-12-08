@@ -40,7 +40,9 @@ Batas privasi guru BK ada di `src/lib/bkRepo.ts` (satu-satunya pintu data guru) 
 - Autentikasi guru BK memakai PIN demo; produksi harus memakai Supabase Auth dan peran.
 - Peringatan Segera menampilkan pesan pemicu ke guru BK sebagai satu-satunya pengecualian privasi (keselamatan jiwa), sesuai PRD. Tinjau keputusan ini bersama psikolog.
 - Notifikasi dasbor memakai polling 3 detik dan bunyi di browser; belum ada push notification/WhatsApp.
-- Belum ada: check-in suara (S9), laporan sekolah (B7), service worker offline.
+- Laporan sekolah (`/bk/laporan`) baru memuat metrik yang bisa dihitung dari data MVP; ketepatan Daftar Prioritas, recall Penjaga, waktu guru BK, dan survei rasa aman butuh pengukuran terpisah.
+- Service worker hanya menampilkan halaman offline dan menyimpan aset statis; check-in belum bisa dibuat saat offline.
+- Belum ada: check-in suara (S9).
 
 ## Konvensi commit
 
