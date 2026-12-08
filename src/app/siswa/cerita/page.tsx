@@ -18,7 +18,9 @@ export default function Cerita() {
   const [nudge, setNudge] = useState<string | undefined>();
   const [emergency, setEmergency] = useState<Emergency | null>(null);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth" });
+  }, [msgs]);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
